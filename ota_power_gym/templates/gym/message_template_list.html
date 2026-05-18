@@ -1,0 +1,53 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">{% bilingual 'Message Templates' 'قوالب الرسائل' %}</h1>
+    <a href="{% url 'message_template_create' %}" class="btn btn-primary">{% bilingual 'Add Template' 'إضافة قالب' %}</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-2">{% bilingual 'What is a template?' 'ما فائدة القالب؟' %}</h2>
+        <p class="mb-2 text-muted">
+            {% bilingual 'A template is a reusable WhatsApp message. You write it once, then the system fills member data automatically for each scenario.' 'القالب هو رسالة واتساب قابلة لإعادة الاستخدام. تكتبها مرة واحدة، والنظام يملأ بيانات العضو تلقائياً حسب السيناريو.' %}
+        </p>
+        <p class="mb-1"><strong>{% bilingual 'Available variables:' 'المتغيرات المتاحة:' %}</strong></p>
+        <p class="mb-0 text-muted"><code>{name}</code> <code>{phone}</code> <code>{join_date}</code> <code>{plan}</code> <code>{end_date}</code> <code>{remaining}</code> <code>{price}</code> <code>{today}</code></p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>{% bilingual 'Name' 'الاسم' %}</th>
+                    <th>{% bilingual 'Type' 'النوع' %}</th>
+                    <th>{% bilingual 'Active' 'نشط' %}</th>
+                    <th>{% bilingual 'Content Preview' 'معاينة النص' %}</th>
+                    <th>{% bilingual 'Actions' 'الإجراءات' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for template in templates %}
+                    <tr>
+                        <td>{{ template.name }}</td>
+                        <td>{{ template.get_template_type_display }}</td>
+                        <td>{% if template.is_active %}{% bilingual 'Yes' 'نعم' %}{% else %}{% bilingual 'No' 'لا' %}{% endif %}</td>
+                        <td>{{ template.content|truncatechars:90 }}</td>
+                        <td>
+                            <a href="{% url 'message_template_update' template.pk %}" class="btn btn-sm btn-warning">{% bilingual 'Edit' 'تعديل' %}</a>
+                            <a href="{% url 'message_template_delete' template.pk %}" class="btn btn-sm btn-danger">{% bilingual 'Delete' 'حذف' %}</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">{% bilingual 'No templates configured yet.' 'لا توجد قوالب بعد.' %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

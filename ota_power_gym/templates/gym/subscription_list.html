@@ -1,0 +1,64 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">{% bilingual 'Subscriptions' 'الاشتراكات' %}</h1>
+    <a href="{% url 'subscription_create' %}" class="btn btn-primary">{% bilingual 'Add Subscription' 'إضافة اشتراك' %}</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input name="q" value="{{ request.GET.q }}" class="form-control" placeholder="{% bilingual 'Search by member name or phone' 'بحث باسم العضو أو الهاتف' %}"></div>
+    <div class="col-md-5">
+        <select name="status" class="form-control">
+            <option value="">{% bilingual 'All statuses' 'كل الحالات' %}</option>
+            <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>{% bilingual 'Active' 'نشط' %}</option>
+            <option value="expiring" {% if request.GET.status == 'expiring' %}selected{% endif %}>{% bilingual 'Expiring Soon' 'ينتهي قريباً' %}</option>
+            <option value="expired" {% if request.GET.status == 'expired' %}selected{% endif %}>{% bilingual 'Expired' 'منتهي' %}</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-secondary w-100">{% bilingual 'Filter' 'تصفية' %}</button></div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>{% bilingual 'Member' 'العضو' %}</th><th>{% bilingual 'Plan' 'الباقة' %}</th><th>{% bilingual 'Start' 'البداية' %}</th><th>{% bilingual 'End' 'النهاية' %}</th><th>{% bilingual 'Price' 'السعر' %}</th><th>{% bilingual 'Paid' 'المدفوع' %}</th><th>{% bilingual 'Remaining' 'المتبقي' %}</th><th>{% bilingual 'Status' 'الحالة' %}</th><th>{% bilingual 'Payment Status' 'حالة الدفع' %}</th><th>{% bilingual 'Actions' 'الإجراءات' %}</th></tr></thead>
+            <tbody>
+            {% for s in subscriptions %}
+                <tr>
+                    <td>{{ s.member.full_name }}</td>
+                    <td>{{ s.plan.plan_name }}</td>
+                    <td>{{ s.start_date }}</td>
+                    <td>{{ s.end_date }}</td>
+                    <td>{{ s.price }}</td>
+                    <td>{{ s.paid_amount }}</td>
+                    <td>{{ s.remaining_amount }}</td>
+                    <td>
+                        {% if s.status == 'active' %}<span class="badge bg-success">{% bilingual 'Active' 'نشط' %}</span>{% endif %}
+                        {% if s.status == 'expiring' %}<span class="badge bg-warning">{% bilingual 'Expiring Soon' 'ينتهي قريباً' %}</span>{% endif %}
+                        {% if s.status == 'expired' %}<span class="badge bg-danger">{% bilingual 'Expired' 'منتهي' %}</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if s.payment_status == 'fully_paid' %}
+                            <span class="badge bg-success">{% bilingual 'Fully Paid' 'مدفوع بالكامل' %}</span>
+                        {% elif s.payment_status == 'partially_paid' %}
+                            <span class="badge bg-warning">{% bilingual 'Partially Paid' 'مدفوع جزئياً' %}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{% bilingual 'Unpaid' 'غير مدفوع' %}</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions-col">
+                        <form method="post" action="{% url 'subscription_renew' s.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-info">{% bilingual 'Renew' 'تجديد' %}</button></form>
+                        <a href="{% url 'subscription_update' s.pk %}" class="btn btn-sm btn-warning">{% bilingual 'Edit' 'تعديل' %}</a>
+                        <a href="{% url 'subscription_delete' s.pk %}" class="btn btn-sm btn-danger">{% bilingual 'Delete' 'حذف' %}</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9" class="text-center p-4">{% bilingual 'No subscriptions found.' 'لا توجد اشتراكات.' %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,147 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">{% bilingual 'Payments' 'المدفوعات' %}</h1>
+        <p class="text-muted mb-0">{% bilingual 'Owner financial ledger and payment tracking.' 'سجل مالي للمالك لمتابعة كل المدفوعات.' %}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-dark align-self-center px-3 py-2">{% bilingual 'Owner Only' 'للمالك فقط' %}</span>
+        <a href="{% url 'payment_create' %}" class="btn btn-primary">{% bilingual 'Add Payment' 'إضافة دفعة' %}</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% bilingual 'Today Collection' 'تحصيل اليوم' %}</div>
+                <div class="h4 mb-0">{{ today_total }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% bilingual 'This Month Collection' 'تحصيل الشهر' %}</div>
+                <div class="h4 mb-0">{{ month_total }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% bilingual 'Filtered Result' 'نتيجة الفلتر' %}</div>
+                <div class="h4 mb-0">{{ filtered_total }}</div>
+                <div class="small text-muted">{{ filtered_count }} {% bilingual 'records' 'سجل' %}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label class="form-label mb-1">{% bilingual 'Member' 'العضو' %}</label>
+            <input name="q" value="{{ request.GET.q }}" class="form-control" placeholder="{% bilingual 'Name or phone' 'الاسم أو الهاتف' %}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label mb-1">{% bilingual 'Method' 'الطريقة' %}</label>
+            <select name="method" class="form-select">
+                <option value="">{% bilingual 'All' 'الكل' %}</option>
+                {% for value, label in methods %}
+                    <option value="{{ value }}" {% if selected_method == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label mb-1">{% bilingual 'Entry Type' 'نوع السجل' %}</label>
+            <select name="entry_type" class="form-select">
+                <option value="">{% bilingual 'All' 'الكل' %}</option>
+                <option value="manual" {% if entry_type == 'manual' %}selected{% endif %}>{% bilingual 'Manual' 'يدوي' %}</option>
+                <option value="adjustment" {% if entry_type == 'adjustment' %}selected{% endif %}>{% bilingual 'Adjustment' 'تعديل' %}</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label mb-1">{% bilingual 'From' 'من' %}</label>
+            <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label mb-1">{% bilingual 'To' 'إلى' %}</label>
+            <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-secondary" type="submit">{% bilingual 'Apply Filters' 'تطبيق الفلاتر' %}</button>
+        <a href="{% url 'payment_list' %}" class="btn btn-outline-secondary">{% bilingual 'Reset' 'إعادة ضبط' %}</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>{% bilingual 'Date' 'التاريخ' %}</th>
+                    <th>{% bilingual 'Member' 'العضو' %}</th>
+                    <th>{% bilingual 'Subscription' 'الاشتراك' %}</th>
+                    <th>{% bilingual 'Amount' 'المبلغ' %}</th>
+                    <th>{% bilingual 'Method' 'الطريقة' %}</th>
+                    <th>{% bilingual 'Type' 'النوع' %}</th>
+                    <th>{% bilingual 'Reference' 'المرجع' %}</th>
+                    <th>{% bilingual 'Notes' 'ملاحظات' %}</th>
+                    <th>{% bilingual 'Actions' 'الإجراءات' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.date }}</td>
+                    <td>{{ payment.member.full_name }}</td>
+                    <td>#{{ payment.subscription_id }} - {{ payment.subscription.plan.plan_name }}</td>
+                    <td>{{ payment.amount }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>
+                        {% if payment.is_adjustment %}
+                            <span class="badge bg-warning text-dark">{% bilingual 'Adjustment' 'تعديل' %}</span>
+                        {% else %}
+                            <span class="badge bg-success">{% bilingual 'Manual' 'يدوي' %}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ payment.reference_number|default:'-' }}</td>
+                    <td>{{ payment.notes|default:'-' }}</td>
+                    <td class="d-flex gap-1">
+                        <a href="{% url 'payment_update' payment.pk %}" class="btn btn-sm btn-warning">{% bilingual 'Edit' 'تعديل' %}</a>
+                        <a href="{% url 'payment_delete' payment.pk %}" class="btn btn-sm btn-danger">{% bilingual 'Delete' 'حذف' %}</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9" class="text-center p-4">{% bilingual 'No payments found.' 'لا توجد مدفوعات.' %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-3" aria-label="{% bilingual 'Payments pagination' 'ترقيم صفحات المدفوعات' %}">
+    <ul class="pagination mb-0">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|default:'' }}&method={{ selected_method }}&entry_type={{ entry_type }}&date_from={{ date_from }}&date_to={{ date_to }}">{% bilingual 'Previous' 'السابق' %}</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">{% bilingual 'Previous' 'السابق' %}</span></li>
+        {% endif %}
+
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|default:'' }}&method={{ selected_method }}&entry_type={{ entry_type }}&date_from={{ date_from }}&date_to={{ date_to }}">{% bilingual 'Next' 'التالي' %}</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">{% bilingual 'Next' 'التالي' %}</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

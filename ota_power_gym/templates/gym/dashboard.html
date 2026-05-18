@@ -1,0 +1,428 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Welcome Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1 class="dashboard-title">
+                    <span class="title-icon">🏋️‍♂️</span>
+                    {% bilingual 'Dashboard' 'لوحة التحكم' %}
+                </h1>
+                <p class="dashboard-subtitle">
+                    {% bilingual 'Welcome back! Here\'s what\'s happening with your gym today.' 'مرحباً بعودتك! إليك ما يحدث في صالة الألعاب الرياضية اليوم.' %}
+                </p>
+            </div>
+            <div class="header-actions">
+                <div class="date-display">
+                    <span class="date-icon">📅</span>
+                    <span class="current-date">{{ current_date|date:"F j, Y" }}</span>
+                </div>
+                <div class="quick-actions">
+                    <a href="{% url 'member_create' %}" class="btn btn-primary btn-lg action-btn">
+                        <span class="btn-icon">👤</span>
+                        {% bilingual 'Add Member' 'إضافة عضو' %}
+                    </a>
+                    {% if user.is_admin %}
+                        <a href="{% url 'payment_create' %}" class="btn btn-success btn-lg action-btn">
+                            <span class="btn-icon">💰</span>
+                            {% bilingual 'Record Payment' 'تسجيل دفعة' %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Grid -->
+    <section class="metrics-section">
+        <div class="metrics-grid">
+            <div class="metric-card metric-primary">
+                <div class="metric-icon">
+                    <span class="icon-bg">👥</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">{{ total_members }}</div>
+                    <div class="metric-label">{% bilingual 'Total Members' 'إجمالي الأعضاء' %}</div>
+                    <div class="metric-change positive">
+                        <span class="change-icon">↗️</span>
+                        <span>+12%</span>
+                        <span class="change-text">{% bilingual 'from last month' 'من الشهر الماضي' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-success">
+                <div class="metric-icon">
+                    <span class="icon-bg">✅</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">{{ active_members }}</div>
+                    <div class="metric-label">{% bilingual 'Active Members' 'الأعضاء النشطون' %}</div>
+                    <div class="metric-change positive">
+                        <span class="change-icon">↗️</span>
+                        <span>+8%</span>
+                        <span class="change-text">{% bilingual 'from last month' 'من الشهر الماضي' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-warning">
+                <div class="metric-icon">
+                    <span class="icon-bg">⏰</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">{{ expiring_soon }}</div>
+                    <div class="metric-label">{% bilingual 'Expiring Soon' 'تنتهي قريباً' %}</div>
+                    <div class="metric-change warning">
+                        <span class="change-icon">⚠️</span>
+                        <span>{{ expiring_soon }}</span>
+                        <span class="change-text">{% bilingual 'need attention' 'تحتاج انتباه' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-danger">
+                <div class="metric-icon">
+                    <span class="icon-bg">❌</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">{{ expired_members }}</div>
+                    <div class="metric-label">{% bilingual 'Expired' 'منتهي' %}</div>
+                    <div class="metric-change negative">
+                        <span class="change-icon">↘️</span>
+                        <span>-5%</span>
+                        <span class="change-text">{% bilingual 'from last month' 'من الشهر الماضي' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-info">
+                <div class="metric-icon">
+                    <span class="icon-bg">💳</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">{{ pending_payments }}</div>
+                    <div class="metric-label">{% bilingual 'Pending Payments' 'المدفوعات المعلقة' %}</div>
+                    <div class="metric-change neutral">
+                        <span class="change-icon">➡️</span>
+                        <span>{{ pending_payments }}</span>
+                        <span class="change-text">{% bilingual 'awaiting payment' 'في انتظار الدفع' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-income">
+                <div class="metric-icon">
+                    <span class="icon-bg">💵</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">${{ today_income }}</div>
+                    <div class="metric-label">{% bilingual 'Today\'s Revenue' 'إيراد اليوم' %}</div>
+                    <div class="metric-change positive">
+                        <span class="change-icon">↗️</span>
+                        <span>+15%</span>
+                        <span class="change-text">{% bilingual 'from yesterday' 'من أمس' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-info">
+                <div class="metric-icon">
+                    <span class="icon-bg">💼</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">${{ outstanding_balance }}</div>
+                    <div class="metric-label">{% bilingual 'Outstanding Balance' 'الرصيد المتبقي' %}</div>
+                    <div class="metric-change warning">
+                        <span class="change-icon">⚠️</span>
+                        <span>{{ pending_payments }}</span>
+                        <span class="change-text">{% bilingual 'uncollected' 'غير محصلة' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-income-large">
+                <div class="metric-icon">
+                    <span class="icon-bg">📊</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">${{ monthly_income }}</div>
+                    <div class="metric-label">{% bilingual 'Monthly Revenue' 'إيراد الشهر' %}</div>
+                    <div class="metric-change positive">
+                        <span class="change-icon">↗️</span>
+                        <span>+22%</span>
+                        <span class="change-text">{% bilingual 'from last month' 'من الشهر الماضي' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card metric-growth">
+                <div class="metric-icon">
+                    <span class="icon-bg">📈</span>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-value">+18%</div>
+                    <div class="metric-label">{% bilingual 'Growth Rate' 'معدل النمو' %}</div>
+                    <div class="metric-change positive">
+                        <span class="change-icon">🚀</span>
+                        <span>Excellent</span>
+                        <span class="change-text">{% bilingual 'performance' 'الأداء' %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="charts-section">
+        <div class="charts-grid">
+            <div class="chart-card revenue-chart">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <span class="chart-icon">📊</span>
+                        <h3>{% bilingual 'Revenue Analytics' 'تحليلات الإيرادات' %}</h3>
+                    </div>
+                    <div class="chart-controls">
+                        <select class="form-select form-select-sm">
+                            <option>{% bilingual 'Last 30 days' 'آخر 30 يوم' %}</option>
+                            <option>{% bilingual 'Last 90 days' 'آخر 90 يوم' %}</option>
+                            <option>{% bilingual 'This year' 'هذا العام' %}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-wrap chart-wrap-large">
+                        <canvas id="revenueChart" role="img" aria-label="{% bilingual 'Revenue analytics chart' 'رسم بياني لتحليلات الإيرادات' %}"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card status-chart">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <span class="chart-icon">🥧</span>
+                        <h3>{% bilingual 'Membership Status' 'حالة العضوية' %}</h3>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-wrap chart-wrap-medium">
+                        <canvas id="statusChart" role="img" aria-label="{% bilingual 'Membership status distribution chart' 'رسم بياني لتوزيع حالة العضوية' %}"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-color active"></span>
+                            <span class="legend-text">{% bilingual 'Active' 'نشط' %} ({{ active_members }})</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color expiring"></span>
+                            <span class="legend-text">{% bilingual 'Expiring Soon' 'ينتهي قريباً' %} ({{ expiring_soon }})</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color expired"></span>
+                            <span class="legend-text">{% bilingual 'Expired' 'منتهي' %} ({{ expired_members }})</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Activity Section -->
+    <section class="activity-section">
+        <div class="activity-grid">
+            <div class="activity-card alerts-card">
+                <div class="activity-header">
+                    <div class="activity-title">
+                        <span class="activity-icon">🚨</span>
+                        <h3>{% bilingual 'Alerts & Notifications' 'التنبيهات والإشعارات' %}</h3>
+                    </div>
+                    <span class="activity-count">{{ expiring_soon|add:expired_members }}</span>
+                </div>
+                <div class="activity-body">
+                    <div class="alert-item warning">
+                        <div class="alert-icon">⏰</div>
+                        <div class="alert-content">
+                            <div class="alert-title">{% bilingual 'Members Expiring Soon' 'الأعضاء الذين تنتهي عضويتهم قريباً' %}</div>
+                            <div class="alert-description">{{ expiring_soon }} {% bilingual 'members need renewal' 'عضو يحتاج تجديد' %}</div>
+                        </div>
+                        <a href="{% url 'subscription_list' %}" class="alert-action">{% bilingual 'View' 'عرض' %}</a>
+                    </div>
+                    <div class="alert-item danger">
+                        <div class="alert-icon">❌</div>
+                        <div class="alert-content">
+                            <div class="alert-title">{% bilingual 'Expired Members' 'الأعضاء المنتهية عضويتهم' %}</div>
+                            <div class="alert-description">{{ expired_members }} {% bilingual 'members need immediate attention' 'عضو يحتاج انتباه فوري' %}</div>
+                        </div>
+                        <a href="{% url 'subscription_list' %}" class="alert-action">{% bilingual 'View' 'عرض' %}</a>
+                    </div>
+                    <div class="alert-item info">
+                        <div class="alert-icon">💰</div>
+                        <div class="alert-content">
+                            <div class="alert-title">{% bilingual 'Pending Payments' 'المدفوعات المعلقة' %}</div>
+                            <div class="alert-description">{{ pending_payments }} {% bilingual 'payments awaiting collection' 'دفعة تنتظر التحصيل' %}</div>
+                        </div>
+                        {% if user.is_admin %}
+                            <a href="{% url 'payment_list' %}" class="alert-action">{% bilingual 'View' 'عرض' %}</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-card recent-activity">
+                <div class="activity-header">
+                    <div class="activity-title">
+                        <span class="activity-icon">📋</span>
+                        <h3>{% bilingual 'Recent Activity' 'النشاط الأخير' %}</h3>
+                    </div>
+                    <a href="#" class="activity-link">{% bilingual 'View All' 'عرض الكل' %}</a>
+                </div>
+                <div class="activity-body">
+                    <div class="activity-item">
+                        <div class="activity-avatar">👤</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                <strong>Ahmed Mohamed</strong> {% bilingual 'joined the gym' 'انضم للصالة' %}
+                            </div>
+                            <div class="activity-time">2 {% bilingual 'hours ago' 'ساعات مضت' %}</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-avatar">💳</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                <strong>Payment received</strong> {% bilingual 'from Sarah Ahmed' 'من سارة أحمد' %}
+                            </div>
+                            <div class="activity-time">4 {% bilingual 'hours ago' 'ساعات مضت' %}</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-avatar">📝</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                <strong>New subscription</strong> {% bilingual 'created for Mohamed Ali' 'تم إنشاؤها لمحمد علي' %}
+                            </div>
+                            <div class="activity-time">6 {% bilingual 'hours ago' 'ساعات مضت' %}</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-avatar">⚠️</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                <strong>Subscription expiring</strong> {% bilingual 'for Fatima Hassan' 'لمحمد علي' %}
+                            </div>
+                            <div class="activity-time">1 {% bilingual 'day ago' 'يوم مضى' %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-card quick-stats">
+                <div class="activity-header">
+                    <div class="activity-title">
+                        <span class="activity-icon">📈</span>
+                        <h3>{% bilingual 'Quick Stats' 'إحصائيات سريعة' %}</h3>
+                    </div>
+                </div>
+                <div class="activity-body">
+                    <div class="stat-item">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ total_members|floatformat:0 }}</div>
+                            <div class="stat-label">{% bilingual 'Total Members' 'إجمالي الأعضاء' %}</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">💪</div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ active_members|floatformat:0 }}</div>
+                            <div class="stat-label">{% bilingual 'Active Rate' 'معدل النشاط' %}</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-content">
+                            <div class="stat-value">4.8</div>
+                            <div class="stat-label">{% bilingual 'Avg Rating' 'متوسط التقييم' %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const revenueCtx = document.getElementById('revenueChart');
+const chartGridColor = 'rgba(15, 23, 42, 0.08)';
+const chartTickColor = '#4b5563';
+
+new Chart(revenueCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ revenue_labels|safe }},
+        datasets: [{
+            label: '{% bilingual 'Revenue' 'الإيراد' %}',
+            data: {{ revenue_values|safe }},
+            backgroundColor: '#1d4ed8',
+            borderRadius: 8,
+            maxBarThickness: 32
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                labels: {
+                    color: chartTickColor
+                }
+            }
+        },
+        scales: {
+            x: {
+                ticks: { color: chartTickColor },
+                grid: { color: chartGridColor }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { color: chartTickColor },
+                grid: { color: chartGridColor }
+            }
+        }
+    }
+});
+
+const statusCtx = document.getElementById('statusChart');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['{% bilingual 'Active' 'نشط' %}', '{% bilingual 'Expiring Soon' 'ينتهي قريباً' %}', '{% bilingual 'Expired' 'منتهي' %}'],
+        datasets: [{
+            data: {{ status_distribution|safe }},
+            backgroundColor: ['#0f766e', '#d97706', '#b91c1c'],
+            borderColor: ['#f8fafc', '#f8fafc', '#f8fafc'],
+            borderWidth: 3,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: chartTickColor,
+                    boxWidth: 14,
+                    boxHeight: 14
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

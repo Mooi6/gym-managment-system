@@ -1,0 +1,28 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<h1 class="h3 mb-3">{% bilingual 'Settings' 'الإعدادات' %}</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5>{% bilingual 'Database Backup' 'نسخة احتياطية لقاعدة البيانات' %}</h5>
+        <p class="text-muted">{% bilingual 'Create a timestamped backup of gym.db in the backups/ folder.' 'إنشاء نسخة احتياطية بوقت وتاريخ لملف gym.db داخل مجلد backups/.' %}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-primary">{% bilingual 'Backup Database' 'نسخ احتياطي لقاعدة البيانات' %}</button>
+        </form>
+    </div>
+</div>
+
+{% if user.is_admin %}
+    <div class="card">
+        <div class="card-body">
+            <h5>{% bilingual 'Communication Settings' 'إعدادات التواصل' %}</h5>
+            <p class="text-muted">{% bilingual 'Manage WhatsApp templates and automated notifications.' 'إدارة قوالب الواتساب والإشعارات التلقائية.' %}</p>
+            <a href="{% url 'message_template_list' %}" class="btn btn-secondary me-2">{% bilingual 'Message Templates' 'قوالب الرسائل' %}</a>
+            <a href="{% url 'notification_list' %}" class="btn btn-secondary">{% bilingual 'Pending Notifications' 'الإشعارات المعلقة' %}</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+

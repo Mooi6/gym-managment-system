@@ -1,0 +1,43 @@
+{% extends 'gym/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">{% bilingual 'Pending Notifications' 'الإشعارات المعلقة' %}</h1>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">{% bilingual 'Back to Dashboard' 'عودة إلى لوحة التحكم' %}</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>{% bilingual 'Member' 'العضو' %}</th>
+                    <th>{% bilingual 'Type' 'النوع' %}</th>
+                    <th>{% bilingual 'Scheduled' 'المجدولة' %}</th>
+                    <th>{% bilingual 'Status' 'الحالة' %}</th>
+                    <th>{% bilingual 'Message' 'الرسالة' %}</th>
+                    <th>{% bilingual 'Actions' 'الإجراءات' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for notification in notifications %}
+                    <tr>
+                        <td>{{ notification.member.full_name }}</td>
+                        <td>{{ notification.get_trigger_type_display }}</td>
+                        <td>{{ notification.scheduled_for }}</td>
+                        <td>{{ notification.get_status_display }}</td>
+                        <td class="text-truncate" style="max-width: 280px;">{{ notification.message_text }}</td>
+                        <td>
+                            <a href="{% url 'notification_send' notification.pk %}" class="btn btn-sm btn-success" target="_blank">{% bilingual 'Send' 'إرسال' %}</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">{% bilingual 'No pending notifications.' 'لا توجد إشعارات معلقة.' %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

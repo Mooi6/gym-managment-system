@@ -1,0 +1,100 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<section class="member-list-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">{% bilingual 'Members' 'الأعضاء' %}</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'member_create' %}" class="btn btn-primary" aria-label="{% bilingual 'Add new member' 'إضافة عضو جديد' %}">
+                <span class="me-1">➕</span>
+                {% bilingual 'Add Member' 'إضافة عضو' %}
+            </a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="row g-3 mb-4" role="search" aria-label="{% bilingual 'Search members' 'البحث في الأعضاء' %}">
+        <div class="col-md-5">
+            <label for="search-name" class="visually-hidden">{% bilingual 'Search by name' 'البحث بالاسم' %}</label>
+            <input id="search-name" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="{% bilingual 'Search by name' 'البحث بالاسم' %}">
+        </div>
+        <div class="col-md-5">
+            <label for="search-phone" class="visually-hidden">{% bilingual 'Search by phone' 'البحث برقم الهاتف' %}</label>
+            <input id="search-phone" name="phone" value="{{ request.GET.phone }}" class="form-control" placeholder="{% bilingual 'Search by phone' 'البحث برقم الهاتف' %}">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary w-100" aria-label="{% bilingual 'Perform search' 'إجراء البحث' %}">
+                <span class="me-1">🔍</span>
+                {% bilingual 'Search' 'بحث' %}
+            </button>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h5 mb-0">{% bilingual 'Member List' 'قائمة الأعضاء' %}</h2>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" role="table" aria-label="{% bilingual 'Members table' 'جدول الأعضاء' %}">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% bilingual 'Name' 'الاسم' %}</th>
+                            <th scope="col">{% bilingual 'Phone' 'الهاتف' %}</th>
+                            <th scope="col">{% bilingual 'Join Date' 'تاريخ الانضمام' %}</th>
+                            <th scope="col">{% bilingual 'Status' 'الحالة' %}</th>
+                            <th scope="col">{% bilingual 'Actions' 'الإجراءات' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in members %}
+                            <tr>
+                                <td>{{ member.full_name }}</td>
+                                <td>{{ member.phone }}</td>
+                                <td>{{ member.join_date }}</td>
+                                <td>
+                                    {% if member.status == 'active' %}
+                                        <span class="badge bg-success" aria-label="{% bilingual 'Active member' 'عضو نشط' %}">
+                                            {% bilingual 'Active' 'نشط' %}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary" aria-label="{% bilingual 'Inactive member' 'عضو غير نشط' %}">
+                                            {% bilingual 'Inactive' 'غير نشط' %}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group" aria-label="{% bilingual 'Member actions' 'إجراءات العضو' %}">
+                                        <a href="{% url 'member_detail' member.pk %}" class="btn btn-sm btn-info" aria-label="{% bilingual 'View member details' 'عرض تفاصيل العضو' %} {{ member.full_name }}">
+                                            {% bilingual 'View' 'عرض' %}
+                                        </a>
+                                        {% if user.is_staff_role %}
+                                            <a href="{% url 'member_update' member.pk %}" class="btn btn-sm btn-warning" aria-label="{% bilingual 'Edit member' 'تعديل العضو' %} {{ member.full_name }}">
+                                                {% bilingual 'Edit' 'تعديل' %}
+                                            </a>
+                                        {% endif %}
+                                        {% if user.is_admin %}
+                                            <a href="{% url 'member_delete' member.pk %}" class="btn btn-sm btn-danger" aria-label="{% bilingual 'Delete member' 'حذف العضو' %} {{ member.full_name }}">
+                                                {% bilingual 'Delete' 'حذف' %}
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center p-4">
+                                    <div class="text-muted">
+                                        <span class="me-2">📝</span>
+                                        {% bilingual 'No members found.' 'لا يوجد أعضاء.' %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,58 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<h1 class="h3 mb-3">{% bilingual 'Reports' 'التقارير' %}</h1>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card summary-card"><div class="card-body"><p>{% bilingual 'Today Revenue' 'إيراد اليوم' %}</p><h4>{{ today_revenue }}</h4></div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card summary-card"><div class="card-body"><p>{% bilingual 'Monthly Revenue' 'إيراد الشهر' %}</p><h4>{{ monthly_revenue }}</h4></div></div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{% bilingual 'Expired Subscriptions' 'الاشتراكات المنتهية' %}</span>
+        <a href="{% url 'export_report_csv' 'expired' %}" class="btn btn-sm btn-secondary">{% bilingual 'Export CSV' 'تصدير CSV' %}</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>{% bilingual 'Member' 'العضو' %}</th><th>{% bilingual 'Phone' 'الهاتف' %}</th><th>{% bilingual 'Plan' 'الباقة' %}</th><th>{% bilingual 'End Date' 'تاريخ النهاية' %}</th><th>{% bilingual 'Remaining' 'المتبقي' %}</th></tr></thead>
+            <tbody>
+            {% for item in expired_subscriptions %}
+                <tr><td>{{ item.member.full_name }}</td><td>{{ item.member.phone }}</td><td>{{ item.plan.plan_name }}</td><td>{{ item.end_date }}</td><td>{{ item.remaining_amount }}</td></tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center p-3">{% bilingual 'No expired subscriptions.' 'لا توجد اشتراكات منتهية.' %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{% bilingual 'Pending Balances' 'الأرصدة المتبقية' %}</span>
+        <a href="{% url 'export_report_csv' 'pending' %}" class="btn btn-sm btn-secondary">{% bilingual 'Export CSV' 'تصدير CSV' %}</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>{% bilingual 'Member' 'العضو' %}</th><th>{% bilingual 'Phone' 'الهاتف' %}</th><th>{% bilingual 'Plan' 'الباقة' %}</th><th>{% bilingual 'Price' 'السعر' %}</th><th>{% bilingual 'Paid' 'المدفوع' %}</th><th>{% bilingual 'Remaining' 'المتبقي' %}</th></tr></thead>
+            <tbody>
+            {% for item in pending_subscriptions %}
+                <tr><td>{{ item.member.full_name }}</td><td>{{ item.member.phone }}</td><td>{{ item.plan.plan_name }}</td><td>{{ item.price }}</td><td>{{ item.paid_amount }}</td><td>{{ item.remaining_amount }}</td></tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center p-3">{% bilingual 'No pending balances.' 'لا توجد أرصدة متبقية.' %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    <a href="{% url 'export_report_csv' 'today_income' %}" class="btn btn-info">{% bilingual 'Export Today Revenue' 'تصدير إيراد اليوم' %}</a>
+    <a href="{% url 'export_report_csv' 'monthly_income' %}" class="btn btn-info">{% bilingual 'Export Monthly Revenue' 'تصدير إيراد الشهر' %}</a>
+</div>
+{% endblock %}
+

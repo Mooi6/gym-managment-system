@@ -1,0 +1,59 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-grid">
+        <div class="auth-hero">
+            <div class="auth-hero-glow" aria-hidden="true"></div>
+            <div class="auth-hero-badge">{% bilingual 'Secure access for gym owners & staff' 'دخول آمن لأصحاب ومديري الصالة' %}</div>
+            <h1>{% bilingual 'Welcome back to OTA Power Gym' 'مرحبًا بعودتك إلى OTA Power Gym' %}</h1>
+            <p>{% bilingual 'Manage members, subscriptions, payments and notifications from one place.' 'قم بإدارة الأعضاء والاشتراكات والمدفوعات والإشعارات من مكان واحد.' %}</p>
+            <blockquote class="auth-quote mb-0">
+                {% bilingual '“Strong habits create strong results. Show up, stay consistent, and keep improving.”' '«العادات القوية تصنع نتائج قوية. احضر بانتظام، واستمر، وتقدّم دائمًا.»' %}
+            </blockquote>
+        </div>
+
+        <div class="auth-card card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h2 class="h5 mb-1">{% bilingual 'Sign in' 'تسجيل الدخول' %}</h2>
+                <p class="auth-card-subtitle mb-0">{% bilingual 'Use your account to continue to the dashboard.' 'استخدم حسابك للمتابعة إلى لوحة التحكم.' %}</p>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-input-icon" aria-hidden="true">👤</span>
+                            {{ form.username }}
+                        </div>
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-input-icon" aria-hidden="true">🔒</span>
+                            {{ form.password }}
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <p class="auth-helper-text">{% bilingual 'Your activity is protected and tracked securely.' 'يتم حماية نشاطك وتتبعُه بشكل آمن.' %}</p>
+                    <button type="submit" class="btn btn-primary w-100 py-2">{% bilingual 'Login' 'تسجيل الدخول' %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,215 @@
+﻿{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="{% bilingual 'Gym management system for tracking members, payments, and subscriptions' 'نظام إدارة الجيم لتتبع الأعضاء والمدفوعات والاشتراكات' %}">
+    <meta name="theme-color" content="#1d4ed8">
+    <title>{% bilingual 'OTA Power Gym Management System' 'نظام إدارة OTA Power Gym' %}</title>
+
+    <!-- Preconnect to external domains for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+
+    <!-- Local Font Definitions -->
+    <style>
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url({% static 'fonts/cairo-regular.ttf' %}) format('truetype');
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 600;
+            font-display: swap;
+            src: url({% static 'fonts/cairo-600.ttf' %}) format('truetype');
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: url({% static 'fonts/cairo-700.ttf' %}) format('truetype');
+        }
+        @font-face {
+            font-family: 'Tajawal';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url({% static 'fonts/tajawal-regular.ttf' %}) format('truetype');
+        }
+        @font-face {
+            font-family: 'Tajawal';
+            font-style: normal;
+            font-weight: 500;
+            font-display: swap;
+            src: url({% static 'fonts/tajawal-500.ttf' %}) format('truetype');
+        }
+        @font-face {
+            font-family: 'Tajawal';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: url({% static 'fonts/tajawal-700.ttf' %}) format('truetype');
+        }
+    </style>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=4">
+
+    <!-- Font loading with font-display: swap for better performance -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="{% if LANGUAGE_CODE == 'ar' %}rtl{% endif %}">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary position-relative" role="navigation" aria-label="{% bilingual 'Main navigation' 'التنقل الرئيسي' %}">
+            <div class="container-fluid nav-shell">
+                <a class="navbar-brand" href="{% if user.is_authenticated and not user.is_admin %}{% url 'member_list' %}{% else %}{% url 'dashboard' %}{% endif %}" aria-label="{% bilingual 'OTA Power Gym Dashboard' 'لوحة تحكم OTA Power Gym' %}">
+                    {% bilingual 'OTA Power Gym' 'OTA Power Gym' %}
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="{% bilingual 'Toggle navigation' 'تبديل التنقل' %}">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        {% if user.is_authenticated %}
+                            {% if user.is_admin %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard' %}" aria-current="{% if request.resolver_match.url_name == 'dashboard' %}page{% endif %}">
+                                        {% bilingual 'Dashboard' 'لوحة التحكم' %}
+                                    </a>
+                                </li>
+                            {% endif %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'member_list' %}" aria-current="{% if 'member' in request.resolver_match.url_name %}page{% endif %}">
+                                    {% bilingual 'Members' 'الأعضاء' %}
+                                </a>
+                            </li>
+                            {% if user.is_admin %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'subscription_list' %}" aria-current="{% if 'subscription' in request.resolver_match.url_name %}page{% endif %}">
+                                        {% bilingual 'Subscriptions' 'الاشتراكات' %}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'payment_list' %}" aria-current="{% if 'payment' in request.resolver_match.url_name %}page{% endif %}">
+                                        {% bilingual 'Payments' 'المدفوعات' %}
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if user.is_staff_role %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'notification_list' %}" aria-current="{% if 'notification' in request.resolver_match.url_name %}page{% endif %}">
+                                        {% bilingual 'Notifications' 'الإشعارات' %}
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if user.is_admin %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'plan_list' %}" aria-current="{% if 'plan' in request.resolver_match.url_name %}page{% endif %}">
+                                        {% bilingual 'Plans' 'الباقات' %}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'message_template_list' %}" aria-current="{% if 'message_template' in request.resolver_match.url_name %}page{% endif %}">
+                                        {% bilingual 'Templates' 'القوالب' %}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'settings' %}" aria-current="{% if request.resolver_match.url_name == 'settings' %}page{% endif %}">
+                                        {% bilingual 'Settings' 'الإعدادات' %}
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if user.is_admin %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'reports' %}" aria-current="{% if request.resolver_match.url_name == 'reports' %}page{% endif %}">
+                                        {% bilingual 'Reports' 'التقارير' %}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endif %}
+                    </ul>
+
+                    <form method="post" action="{% url 'set_language' %}" class="lang-form" aria-label="{% bilingual 'Language selection' 'اختيار اللغة' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        {% if LANGUAGE_CODE == 'ar' %}
+                            <input type="hidden" name="language" value="en">
+                            <button type="submit" class="btn btn-sm btn-light" aria-label="{% bilingual 'Switch to English' 'التبديل إلى الإنجليزية' %}">
+                                English
+                            </button>
+                        {% else %}
+                            <input type="hidden" name="language" value="ar">
+                            <button type="submit" class="btn btn-sm btn-light" aria-label="{% bilingual 'Switch to Arabic' 'التبديل إلى العربية' %}">
+                                العربية
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <div class="auth-actions">
+                {% if user.is_authenticated %}
+                    <span class="navbar-text text-light d-none d-md-inline me-2">{{ user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}" class="logout-inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">{% bilingual 'Logout' 'خروج' %}</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">{% bilingual 'Login' 'تسجيل الدخول' %}</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4" role="main">
+        {% if messages %}
+            <div class="messages" role="alert" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% bilingual 'Close' 'إغلاق' %}"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if user.is_authenticated and request.resolver_match.url_name != 'login' %}
+            <div class="page-logout">
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm page-logout-btn">{% bilingual 'Logout' 'خروج' %}</button>
+                </form>
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-auto py-3 bg-light border-top">
+        <div class="container text-center">
+            <small class="text-muted">
+                {% bilingual '© 2024 OTA Power Gym Management System. All rights reserved.' '© 2024 نظام إدارة OTA Power Gym. جميع الحقوق محفوظة.' %}
+            </small>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}" defer></script>
+    <script src="{% static 'js/chart.umd.min.js' %}" defer></script>
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

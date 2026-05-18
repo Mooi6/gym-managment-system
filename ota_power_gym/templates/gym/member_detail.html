@@ -1,0 +1,144 @@
+﻿{% extends 'gym/base.html' %}
+
+{% block content %}
+<section class="member-detail-shell">
+    <div class="member-detail-header mb-3">
+        <div class="member-title-wrap">
+            <h1 class="h3 mb-1">{% bilingual 'Member Details' 'تفاصيل العضو' %}</h1>
+            <p class="text-muted mb-0">{% bilingual 'Use WhatsApp for quick member follow-up.' 'استخدم الواتساب للمتابعة السريعة مع العضو.' %}</p>
+        </div>
+
+        <div class="member-actions" aria-label="{% bilingual 'Member actions' 'إجراءات العضو' %}">
+            <a href="{% url 'member_update' member.pk %}" class="btn btn-warning">{% bilingual 'Edit Member' 'تعديل العضو' %}</a>
+            <a href="{% url 'subscription_create' %}?member={{ member.pk }}" class="btn btn-primary">{% bilingual 'Add Subscription' 'إضافة اشتراك' %}</a>
+            <a href="{% url 'payment_create' %}?member={{ member.pk }}" class="btn btn-success">{% bilingual 'Add Payment' 'إضافة دفعة' %}</a>
+            {% if latest_subscription %}
+                <form method="post" action="{% url 'subscription_renew' latest_subscription.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        class="btn btn-outline-primary"
+                        onclick="return confirm('{% bilingual 'Renew the latest subscription for this member?' 'هل تريد تجديد آخر اشتراك لهذا العضو؟' %}')"
+                    >
+                        {% bilingual 'Renew Subscription' 'تجديد الاشتراك' %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-3 whatsapp-scenarios-card">
+        <div class="card-header">{% bilingual 'WhatsApp Scenarios' 'سيناريوهات واتساب' %}</div>
+        <div class="card-body">
+            <div class="scenario-buttons">
+                {% for scenario in whatsapp_scenarios %}
+                    <a href="{{ scenario.url }}" target="_blank" class="btn btn-outline-success btn-sm scenario-btn">{{ scenario.label }}</a>
+                {% empty %}
+                    <span class="text-muted">{% bilingual 'No scenarios available.' 'لا توجد سيناريوهات متاحة.' %}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h4 class="mb-3">{{ member.full_name }}</h4>
+                    <p class="mb-2"><strong>{% bilingual 'Phone' 'الهاتف' %}:</strong> {{ member.phone }}</p>
+                    <p class="mb-2"><strong>{% bilingual 'Join Date' 'تاريخ الانضمام' %}:</strong> {{ member.join_date }}</p>
+                    <p class="mb-0"><strong>{% bilingual 'Notes' 'ملاحظات' %}:</strong> {{ member.notes|default:'-' }}</p>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">{% bilingual 'Subscription History' 'سجل الاشتراكات' %}</div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>{% bilingual 'Plan' 'الباقة' %}</th><th>{% bilingual 'Start' 'البداية' %}</th><th>{% bilingual 'End' 'النهاية' %}</th><th>{% bilingual 'Status' 'الحالة' %}</th><th>{% bilingual 'Remaining' 'المتبقي' %}</th><th>{% bilingual 'Action' 'إجراء' %}</th></tr></thead>
+                        <tbody>
+                        {% for s in subscriptions %}
+                            <tr>
+                                <td>{{ s.plan.plan_name }}</td>
+                                <td>{{ s.start_date }}</td>
+                                <td>{{ s.end_date }}</td>
+                                <td>
+                                    {% if s.status == 'active' %}<span class="badge bg-success">{% bilingual 'Active' 'نشط' %}</span>{% endif %}
+                                    {% if s.status == 'expiring' %}<span class="badge bg-warning">{% bilingual 'Expiring' 'ينتهي قريباً' %}</span>{% endif %}
+                                    {% if s.status == 'expired' %}<span class="badge bg-danger">{% bilingual 'Expired' 'منتهي' %}</span>{% endif %}
+                                </td>
+                                <td>{{ s.remaining_amount }}</td>
+                                <td>
+                                    <a href="{% url 'subscription_update' s.pk %}" class="btn btn-sm btn-warning">{% bilingual 'Edit' 'تعديل' %}</a>
+                                    {% if latest_subscription and s.pk == latest_subscription.pk %}
+                                        <form method="post" action="{% url 'subscription_renew' s.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm btn-outline-primary"
+                                                onclick="return confirm('{% bilingual 'Renew this subscription?' 'هل تريد تجديد هذا الاشتراك؟' %}')"
+                                            >
+                                                {% bilingual 'Renew' 'تجديد' %}
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center p-3">
+                                    <div class="mb-2">{% bilingual 'No subscriptions yet.' 'لا توجد اشتراكات بعد.' %}</div>
+                                    <a href="{% url 'subscription_create' %}?member={{ member.pk }}" class="btn btn-sm btn-primary">
+                                        {% bilingual 'Add Subscription' 'إضافة اشتراك' %}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">{% bilingual 'Payment History' 'سجل المدفوعات' %}</div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>{% bilingual 'Date' 'التاريخ' %}</th><th>{% bilingual 'Amount' 'المبلغ' %}</th><th>{% bilingual 'Subscription' 'الاشتراك' %}</th><th>{% bilingual 'Notes' 'ملاحظات' %}</th><th>{% bilingual 'Action' 'إجراء' %}</th></tr></thead>
+                        <tbody>
+                        {% for p in payments %}
+                            <tr>
+                                <td>{{ p.date }}</td>
+                                <td>{{ p.amount }}</td>
+                                <td>#{{ p.subscription_id }}</td>
+                                <td>{{ p.notes|default:'-' }}</td>
+                                <td class="d-flex gap-1">
+                                    <a href="{% url 'payment_update' p.pk %}" class="btn btn-sm btn-warning">{% bilingual 'Edit' 'تعديل' %}</a>
+                                    <a href="{% url 'payment_delete' p.pk %}" class="btn btn-sm btn-danger">{% bilingual 'Delete' 'حذف' %}</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center p-3">{% bilingual 'No payments yet.' 'لا توجد مدفوعات بعد.' %}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">{% bilingual 'Member QR' 'كود QR للعضو' %}</div>
+                <div class="card-body text-center">
+                    {% if member_qr %}
+                        <img src="data:image/png;base64,{{ member_qr }}" alt="QR" class="img-fluid qr-box">
+                    {% else %}
+                        <p class="text-muted mb-0">{% bilingual 'Install qrcode package to enable QR generation.' 'ثبت مكتبة qrcode لتفعيل توليد QR.' %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
